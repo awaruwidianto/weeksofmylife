@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>My Universe of Weeks</title>
+  <style>
+    :root{
+      --bg:#050713; --panel:rgba(12,16,36,.78); --line:rgba(255,255,255,.10);
+      --text:#f5f7ff; --muted:#9ca6c9; --accent:#9b8cff; --accent2:#67e8f9;
+      --done:#c4b5fd; --now:#fde68a;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0; color:var(--text); font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      background:
+        radial-gradient(circle at 20% 15%,rgba(91,72,210,.20),transparent 30%),
+        radial-gradient(circle at 85% 20%,rgba(25,211,238,.10),transparent 28%),
+        radial-gradient(circle at 50% 100%,rgba(90,46,140,.22),transparent 35%),
+        var(--bg);
+      min-height:100vh; overflow-x:hidden;
+    }
+    #stars{position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
+    .star{position:absolute;border-radius:999px;background:white;opacity:.25;animation:twinkle var(--t) ease-in-out infinite alternate}
+    @keyframes twinkle{from{opacity:.10;transform:scale(.75)}to{opacity:.75;transform:scale(1.25)}}
+    .wrap{width:min(1180px,calc(100% - 28px));margin:0 auto;padding:44px 0 70px}
+    header{text-align:center;margin-bottom:28px}
+    .eyebrow{letter-spacing:.23em;text-transform:uppercase;color:var(--accent2);font-size:.76rem}
+    h1{font-size:clamp(2.1rem,6vw,4.5rem);line-height:.95;margin:.4rem 0 1rem;letter-spacing:-.055em}
+    .subtitle{max-width:720px;margin:0 auto;color:var(--muted);font-size:1rem;line-height:1.6}
+    .panel{
+      background:var(--panel);border:1px solid var(--line);border-radius:24px;
+      backdrop-filter:blur(16px);padding:18px;margin:18px 0;
+    }
+    .controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:end}
+    label{display:block;color:var(--muted);font-size:.8rem;margin-bottom:7px}
+    select,input,button{
+      width:100%;font:inherit;color:var(--text);background:#0c1024;border:1px solid var(--line);
+      border-radius:13px;padding:11px 12px;outline:none;
+    }
+    button{cursor:pointer;transition:.2s ease}
+    button:hover{transform:translateY(-1px);border-color:rgba(155,140,255,.55)}
+    .primary{background:linear-gradient(135deg,rgba(155,140,255,.23),rgba(103,232,249,.10));border-color:rgba(155,140,255,.38)}
+    .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+    .stat{padding:16px;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.025)}
+    .stat .k{color:var(--muted);font-size:.76rem;text-transform:uppercase;letter-spacing:.08em}
+    .stat .v{font-size:1.55rem;font-weight:750;margin-top:5px}
+    .progress{height:10px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:12px}
+    .progress>div{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .6s ease}
+    .quote{font-size:clamp(1rem,2.5vw,1.2rem);line-height:1.6;text-align:center;color:#dfe4ff;padding:8px 12px}
+    .quote small{display:block;color:var(--muted);margin-top:4px}
+    .year{margin-top:26px}
+    .yearhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-end;margin-bottom:12px}
+    .yearhead h2{margin:0;font-size:1.15rem}
+    .yearhead span{color:var(--muted);font-size:.8rem}
+    .weeks{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:8px}
+    .week{
+      aspect-ratio:1;border-radius:8px;border:1px solid rgba(255,255,255,.11);
+      background:rgba(255,255,255,.035);position:relative;cursor:pointer;
+      transition:transform .16s ease,border-color .16s ease,background .16s ease,box-shadow .16s ease;
+    }
+    .week:hover{transform:scale(1.09);border-color:rgba(255,255,255,.34)}
+    .week.done{
+      background:radial-gradient(circle at 35% 32%,#fff 0 5%,var(--done) 8%,rgba(155,140,255,.55) 32%,rgba(155,140,255,.18) 68%);
+      border-color:rgba(196,181,253,.65);box-shadow:0 0 14px rgba(155,140,255,.28);
+    }
+    .week.past:not(.done){background:rgba(255,255,255,.07)}
+    .week.current{outline:2px solid var(--now);outline-offset:2px;animation:pulse 1.8s ease-in-out infinite}
+    @keyframes pulse{50%{box-shadow:0 0 18px rgba(253,230,138,.28)}}
+    .week .num{
+      position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(.54rem,1.15vw,.72rem);
+      color:rgba(255,255,255,.60);user-select:none
+    }
+    .week.done .num{color:#fff;font-weight:700}
+    .legend{display:flex;flex-wrap:wrap;gap:14px;color:var(--muted);font-size:.8rem;margin-top:16px}
+    .dot{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:5px;vertical-align:-1px;border:1px solid var(--line)}
+    .dot.done{background:var(--done)} .dot.now{outline:2px solid var(--now)}
+    .footer-note{margin-top:34px;text-align:center;color:var(--muted);font-size:.88rem;line-height:1.6}
+    .meteor{
+      position:fixed;width:120px;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75));
+      transform:rotate(-35deg);opacity:0;pointer-events:none;z-index:-1;animation:meteor 9s linear infinite;
+    }
+    @keyframes meteor{0%,78%{opacity:0;transform:translate(-20vw,-10vh) rotate(-35deg)}80%{opacity:.9}88%{opacity:0;transform:translate(120vw,80vh) rotate(-35deg)}100%{opacity:0}}
+    @media(max-width:760px){
+      .controls,.stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .weeks{grid-template-columns:repeat(8,minmax(0,1fr));gap:7px}
+      .panel{padding:14px}.wrap{width:min(100% - 18px,1180px);padding-top:28px}
+    }
+    @media(max-width:430px){
+      .weeks{grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+      .controls{grid-template-columns:1fr 1fr}
+      .week{border-radius:6px}
+    }
+  </style>
+</head>
+<body>
+  <div id="stars"></div><div class="meteor"></div>
+  <main class="wrap">
+    <header>
+      <div class="eyebrow">Your finite little universe</div>
+      <h1>Weeks of My Life</h1>
+      <p class="subtitle">
+        One square is one week. Click a week to turn it into a star.
+        Not to make time scary — to make it visible, so today feels worth using.
+      </p>
+    </header>
+
+    <section class="panel">
+      <div class="controls">
+        <div>
+          <label for="fromAge">Show from age</label>
+          <select id="fromAge"></select>
+        </div>
+        <div>
+          <label for="toAge">Show until age</label>
+          <select id="toAge"></select>
+        </div>
+        <div>
+          <label for="lifeAge">Life horizon</label>
+          <select id="lifeAge"></select>
+        </div>
+        <div>
+          <label>&nbsp;</label>
+          <button id="jumpNow" class="primary" type="button">✦ Jump to this week</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats">
+      <div class="stat"><div class="k">Age today</div><div class="v" id="ageNow">—</div></div>
+      <div class="stat"><div class="k">Week of life</div><div class="v" id="lifeWeek">—</div></div>
+      <div class="stat"><div class="k">Until 30</div><div class="v" id="until30">—</div></div>
+      <div class="stat"><div class="k">Marked stars</div><div class="v" id="marked">0</div></div>
+    </section>
+
+    <section class="panel">
+      <div class="quote" id="quote">
+        “You do not need to rush your life. You just need to be awake for it.”
+        <small>Click the weeks you intentionally lived, trained, learned, loved, or simply showed up for.</small>
+      </div>
+      <div class="progress"><div id="lifeProgress"></div></div>
+    </section>
+
+    <div id="calendar"></div>
+
+    <div class="legend">
+      <span><i class="dot"></i> future / unmarked</span>
+      <span><i class="dot done"></i> intentionally marked</span>
+      <span><i class="dot now"></i> current week</span>
+    </div>
+
+    <p class="footer-note">
+      Born March 20, 2000. Your markings are saved only in this browser/device.
+      You can change the visible age range anytime without losing them.<br>
+      <strong>Make the stars mean something to you.</strong>
+    </p>
+  </main>
+
+<script>
+(() => {
+  const BIRTH = new Date(2000, 2, 20, 12, 0, 0);
+  const MS_WEEK = 7 * 24 * 60 * 60 * 1000;
+  const KEY = 'universe-of-weeks-v1';
+  let marked = new Set(JSON.parse(localStorage.getItem(KEY) || '[]'));
+
+  const fromAge = document.getElementById('fromAge');
+  const toAge = document.getElementById('toAge');
+  const lifeAge = document.getElementById('lifeAge');
+  const calendar = document.getElementById('calendar');
+
+  function birthday(age){ return new Date(2000 + age, 2, 20, 12, 0, 0); }
+  function diffWeeks(a,b){ return Math.floor((b-a)/MS_WEEK); }
+  function exactAge(now){
+    let age = now.getFullYear() - 2000;
+    const thisBday = new Date(now.getFullYear(),2,20,12);
+    if(now < thisBday) age--;
+    return age;
+  }
+  function fmt(d){ return d.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}); }
+
+  function initSelects(){
+    for(let a=0;a<=100;a++){
+      for(const el of [fromAge,toAge,lifeAge]){
+        const o=document.createElement('option'); o.value=a; o.textContent=a; el.appendChild(o);
+      }
+    }
+    const nowAge=exactAge(new Date());
+    fromAge.value=Math.max(0,nowAge);
+    toAge.value=Math.min(100,nowAge+4);
+    lifeAge.value=80;
+  }
+
+  function weekKey(age,i){ return `${age}-${i}`; }
+
+  function render(){
+    let a1=+fromAge.value, a2=+toAge.value;
+    if(a2<a1){ [a1,a2]=[a2,a1]; fromAge.value=a1; toAge.value=a2; }
+    const now=new Date();
+    const nowAge=exactAge(now);
+    const totalLifeWeeks=Math.max(1,diffWeeks(BIRTH,birthday(+lifeAge.value)));
+    const livedWeeks=Math.max(0,diffWeeks(BIRTH,now));
+    const pct=Math.min(100,Math.max(0,livedWeeks/totalLifeWeeks*100));
+
+    document.getElementById('ageNow').textContent =
+      `${nowAge}y ${Math.max(0,diffWeeks(birthday(nowAge),now))}w`;
+    document.getElementById('lifeWeek').textContent = livedWeeks.toLocaleString();
+    const d30=birthday(30)-now;
+    document.getElementById('until30').textContent =
+      d30>0 ? `${Math.ceil(d30/MS_WEEK)} weeks` : 'You made it ✦';
+    document.getElementById('marked').textContent=marked.size.toLocaleString();
+    document.getElementById('lifeProgress').style.width=pct+'%';
+
+    calendar.innerHTML='';
+    for(let age=a1;age<=a2;age++){
+      const start=birthday(age), end=birthday(age+1);
+      const weeks=Math.round((end-start)/MS_WEEK);
+      const section=document.createElement('section');
+      section.className='year';
+      section.innerHTML=`
+        <div class="yearhead">
+          <h2>Age ${age}</h2>
+          <span>${fmt(start)} → ${fmt(end)} · ${weeks} weeks</span>
+        </div>`;
+      const grid=document.createElement('div'); grid.className='weeks';
+      for(let i=0;i<weeks;i++){
+        const ws=new Date(start.getTime()+i*MS_WEEK);
+        const we=new Date(ws.getTime()+MS_WEEK);
+        const btn=document.createElement('button');
+        btn.type='button'; btn.className='week'; btn.dataset.key=weekKey(age,i);
+        btn.title=`Age ${age}, week ${i+1}: ${fmt(ws)} – ${fmt(we)}`;
+        btn.setAttribute('aria-label',btn.title);
+        btn.innerHTML=`<span class="num">${i+1}</span>`;
+        if(marked.has(btn.dataset.key)) btn.classList.add('done');
+        if(we < now) btn.classList.add('past');
+        if(now >= ws && now < we){ btn.classList.add('current'); btn.id='currentWeek'; }
+        grid.appendChild(btn);
+      }
+      section.appendChild(grid); calendar.appendChild(section);
+    }
+  }
+
+  calendar.addEventListener('click', e => {
+    const w=e.target.closest('.week'); if(!w) return;
+    if(marked.has(w.dataset.key)) marked.delete(w.dataset.key);
+    else marked.add(w.dataset.key);
+    localStorage.setItem(KEY,JSON.stringify([...marked]));
+    w.classList.toggle('done');
+    document.getElementById('marked').textContent=marked.size.toLocaleString();
+  });
+
+  [fromAge,toAge,lifeAge].forEach(x=>x.addEventListener('change',render));
+  document.getElementById('jumpNow').addEventListener('click',()=>{
+    const a=exactAge(new Date());
+    fromAge.value=a; if(+toAge.value<a) toAge.value=Math.min(100,a+4);
+    render();
+    requestAnimationFrame(()=>document.getElementById('currentWeek')?.scrollIntoView({behavior:'smooth',block:'center'}));
+  });
+
+  // Quiet star field
+  const starBox=document.getElementById('stars');
+  for(let i=0;i<105;i++){
+    const s=document.createElement('i'); s.className='star';
+    const z=Math.random()*2.2+.5;
+    s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;width:${z}px;height:${z}px;--t:${2+Math.random()*5}s;animation-delay:${-Math.random()*5}s`;
+    starBox.appendChild(s);
+  }
+
+  initSelects(); render();
+})();
+</script>
+</body>
+</html>
